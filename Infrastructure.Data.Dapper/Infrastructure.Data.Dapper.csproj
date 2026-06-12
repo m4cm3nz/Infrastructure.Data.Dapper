@@ -1,25 +1,32 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFramework>net8.0</TargetFramework>
+		<TargetFramework>net10.0</TargetFramework>
+		<LangVersion>latest</LangVersion>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<EnableNETAnalyzers>true</EnableNETAnalyzers>
+		<AnalysisLevel>latest-recommended</AnalysisLevel>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<Authors>Rafael Mac Menz</Authors>
 		<Company>McMenz IT</Company>
-		<Description>A .NET 8.0 Repository and UnitOfWork implementation over Dapper.Contrib</Description>
+		<Description>A .NET 10.0 Repository and UnitOfWork implementation over Dapper.Contrib</Description>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
-		<PackageReleaseNotes>upgrade to .net 8.0</PackageReleaseNotes>
-		<RepositoryType>c#</RepositoryType>
+		<PackageReleaseNotes>upgrade to .net 10.0</PackageReleaseNotes>
+		<RepositoryType>git</RepositoryType>
 		<PackageTags>repository unitofwork dapper</PackageTags>
 		<PackageProjectUrl>https://github.com/m4cm3nz/Infrastructure.Data.Dapper</PackageProjectUrl>
 		<PackageReadmeFile>readme.md</PackageReadmeFile>
 		<RepositoryUrl>https://github.com/m4cm3nz/Infrastructure.Data.Dapper</RepositoryUrl>
-		<AssemblyVersion>8.0.0.0</AssemblyVersion>
-		<FileVersion>8.0.0.0</FileVersion>
-		<Version>8.0.0</Version>
+		<AssemblyVersion>10.0.0.0</AssemblyVersion>
+		<FileVersion>10.0.0.0</FileVersion>
+		<Version>10.0.0</Version>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Dapper.Contrib" Version="2.0.78" />
+		<PackageReference Include="Dapper" Version="2.1.79" />
 		<PackageReference Include="Infrastructure.Data.Abstractions" Version="8.0.0" />
 		<None Include="..\readme.md" Pack="true" PackagePath="\"/>
 	</ItemGroup>
