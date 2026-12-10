@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `LICENSE` file (MIT). The package already declared `PackageLicenseExpression` MIT; GitHub now detects the license too.
+- `.github/dependabot.yml`: weekly NuGet and GitHub Actions updates, minor and patch grouped. Major updates of `Microsoft.*`, `System.*` and `Infrastructure.Data.*` packages are ignored, because the major version follows .NET.
+- `.editorconfig`, shared by the `Infrastructure.Data.*` and `Person.Model.*` repositories. Style rules are suggestions only.
+- Package validation (`EnablePackageValidation`) in the library project. The baseline version (`10.0.1`) is added after 10.0.1 is on nuget.org; from then on, `dotnet pack` fails on an accidental breaking change in a minor or patch release.
+
+### Changed
+- Package metadata: `NeutralLanguage` set to `en`. The library has no resources, so this has no runtime effect.
+
+### Fixed
+- Package readme: `PackageReadmeFile` and the packed file now use `README.md`, the real file name. The package entry was `readme.md`.
+
 ### Security
 - Test projects: `Microsoft.Data.Sqlite` updated from `10.0.9` to `10.0.16`. It brings `SQLitePCLRaw.lib.e_sqlite3` `2.1.14` and removes the vulnerable `2.1.11` ([GHSA-2m69-gcr7-jv3q](https://github.com/advisories/GHSA-2m69-gcr7-jv3q), CVE-2025-6965, high). The library package never shipped this dependency; only the tests used it.
 
