@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Test projects: `Microsoft.Data.Sqlite` updated from `10.0.9` to `10.0.16`. It brings `SQLitePCLRaw.lib.e_sqlite3` `2.1.14` and removes the vulnerable `2.1.11` ([GHSA-2m69-gcr7-jv3q](https://github.com/advisories/GHSA-2m69-gcr7-jv3q), CVE-2025-6965, high). The library package never shipped this dependency; only the tests used it.
+
 ## [10.0.0] - 2026-07-02
 
 ### Added
