@@ -13,7 +13,7 @@
 		<Company>McMenz IT</Company>
 		<Description>A .NET 10.0 Repository and UnitOfWork implementation over Dapper.Contrib</Description>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
-		<PackageReleaseNotes>upgrade to .net 10.0</PackageReleaseNotes>
+		<PackageReleaseNotes>First net10.0 release on nuget.org. Contains all 10.0.0 changes (10.0.0 was tagged but never published) plus packaging fixes. See https://github.com/m4cm3nz/Infrastructure.Data.Dapper/blob/master/CHANGELOG.md</PackageReleaseNotes>
 		<RepositoryType>git</RepositoryType>
 		<PackageTags>repository unitofwork dapper</PackageTags>
 		<PackageProjectUrl>https://github.com/m4cm3nz/Infrastructure.Data.Dapper</PackageProjectUrl>
@@ -23,9 +23,9 @@
 		<!-- Breaking-change guard. Add <PackageValidationBaselineVersion>10.0.1</PackageValidationBaselineVersion>
 		     right after 10.0.1 ships: no 10.x is on nuget.org yet, and 8.0.0 (net8.0) would flag the intended TFM change. -->
 		<EnablePackageValidation>true</EnablePackageValidation>
-		<AssemblyVersion>10.0.0.0</AssemblyVersion>
-		<FileVersion>10.0.0.0</FileVersion>
-		<Version>10.0.0</Version>
+		<AssemblyVersion>10.0.1.0</AssemblyVersion>
+		<FileVersion>10.0.1.0</FileVersion>
+		<Version>10.0.1</Version>
 	</PropertyGroup>
 
 	<ItemGroup>

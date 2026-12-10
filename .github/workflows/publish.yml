@@ -13,9 +13,9 @@ jobs:
       contents: read
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
@@ -24,6 +24,17 @@ jobs:
 
       - name: Build
         run: dotnet build -c Release --no-restore
+
+      - name: Verify tag matches csproj version
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          CSPROJ_VERSION=$(grep -oP '(?<=<Version>)[^<]+' Infrastructure.Data.Dapper/Infrastructure.Data.Dapper.csproj)
+          echo "Tag version:    $TAG_VERSION"
+          echo "Csproj version: $CSPROJ_VERSION"
+          if [ "$TAG_VERSION" != "$CSPROJ_VERSION" ]; then
+            echo "ERROR: tag '$TAG_VERSION' does not match csproj version '$CSPROJ_VERSION'"
+            exit 1
+          fi
 
       - name: Test
         run: dotnet test -c Release --no-build --logger "console;verbosity=normal"
