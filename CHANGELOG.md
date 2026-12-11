@@ -9,6 +9,7 @@ All notable changes to this project are documented in this file. The format is b
 - README sections: Quick start, Usage, Compatibility and versioning, Migration (8.x to 10.x), Building and testing. Badges and all links are absolute, because the README is also the NuGet package README.
 
 ### Changed
+- Tests: both test projects (`UnitTests`, `IntegrationTests`) migrated from xunit v2 to NUnit 5 with per-test instances and parallel execution (`AssemblyConfig.cs`, `ConventionTests.cs`). All test cases kept. Test packages updated (NSubstitute 6, `coverlet.collector`, `Microsoft.NET.Test.Sdk`). No library change.
 - `CODE_OF_CONDUCT.md`, issue templates and pull request template now match the shared standard of the `Infrastructure.Data.*` and `Person.Model.*` repositories.
 - `CONTRIBUTING.md` follows the shared skeleton.
 - Package metadata: `PackageId` and `Title` set explicitly. `GeneratePackageOnBuild` removed: the publish workflow runs `dotnet pack` explicitly. No public API or behavior change.

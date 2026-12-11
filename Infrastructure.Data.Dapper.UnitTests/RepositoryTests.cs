@@ -18,15 +18,21 @@ namespace Infrastructure.Data.Dapper.UnitTests
                 Task.FromResult(result!);
         }
 
-        private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
+        private IUnitOfWork _unitOfWork = null!;
 
-        [Fact]
+        [SetUp]
+        public void SetUp() => _unitOfWork = Substitute.For<IUnitOfWork>();
+
+        [TearDown]
+        public void TearDown() => _unitOfWork.Dispose();
+
+        [Test]
         public void Constructor_NullUnitOfWork_ThrowsArgumentNullException()
         {
             Assert.Throws<ArgumentNullException>(() => new Repository<Person>(null!));
         }
 
-        [Fact]
+        [Test]
         public async Task Add_NullEntity_ThrowsArgumentNullException()
         {
             var repository = new Repository<Person>(_unitOfWork);
@@ -34,7 +40,7 @@ namespace Infrastructure.Data.Dapper.UnitTests
             await Assert.ThrowsAsync<ArgumentNullException>(() => repository.Add(null!));
         }
 
-        [Fact]
+        [Test]
         public async Task Update_NullEntity_ThrowsArgumentNullException()
         {
             var repository = new Repository<Person>(_unitOfWork);
@@ -42,7 +48,7 @@ namespace Infrastructure.Data.Dapper.UnitTests
             await Assert.ThrowsAsync<ArgumentNullException>(() => repository.Update(null!, 1));
         }
 
-        [Fact]
+        [Test]
         public async Task DeleteBy_NullEntity_ThrowsArgumentNullException()
         {
             var repository = new Repository<Person>(_unitOfWork);
@@ -50,7 +56,7 @@ namespace Infrastructure.Data.Dapper.UnitTests
             await Assert.ThrowsAsync<ArgumentNullException>(() => repository.DeleteBy((Person)null!));
         }
 
-        [Fact]
+        [Test]
         public async Task GetAll_NullPredicate_ThrowsArgumentNullException()
         {
             var repository = new Repository<Person>(_unitOfWork);
@@ -58,20 +64,20 @@ namespace Infrastructure.Data.Dapper.UnitTests
             await Assert.ThrowsAsync<ArgumentNullException>(() => repository.GetAll(null!));
         }
 
-        [Fact]
+        [Test]
         public async Task FindByID_ExistingEntity_ReturnsTrue()
         {
             var repository = new StubRepository(_unitOfWork, new Person { Id = 1 });
 
-            Assert.True(await repository.FindByID(1));
+            Assert.That(await repository.FindByID(1), Is.True);
         }
 
-        [Fact]
+        [Test]
         public async Task FindByID_MissingEntity_ReturnsFalse()
         {
             var repository = new StubRepository(_unitOfWork, null);
 
-            Assert.False(await repository.FindByID(42));
+            Assert.That(await repository.FindByID(42), Is.False);
         }
     }
 }
