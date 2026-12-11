@@ -43,46 +43,46 @@ namespace Infrastructure.Data.Dapper.IntegrationTests
         private Task<dynamic> AddPerson(string name, int age) =>
             _repository.Add(new Person { Name = name, Age = age });
 
-        [Fact]
+        [Test]
         public async Task Add_ReturnsGeneratedId()
         {
             var id = await AddPerson("Ada Lovelace", 36);
 
-            Assert.True((int)id > 0);
+            Assert.That((int)id > 0, Is.True);
         }
 
-        [Fact]
+        [Test]
         public async Task GetByID_ExistingId_ReturnsEntity()
         {
             var id = await AddPerson("Grace Hopper", 85);
 
             var person = await _repository.GetByID((int)id);
 
-            Assert.NotNull(person);
-            Assert.Equal("Grace Hopper", person.Name);
-            Assert.Equal(85, person.Age);
+            Assert.That(person, Is.Not.Null);
+            Assert.That(person.Name, Is.EqualTo("Grace Hopper"));
+            Assert.That(person.Age, Is.EqualTo(85));
         }
 
-        [Fact]
+        [Test]
         public async Task GetByID_MissingId_ReturnsNull()
         {
             var person = await _repository.GetByID(999);
 
-            Assert.Null(person);
+            Assert.That(person, Is.Null);
         }
 
-        [Fact]
+        [Test]
         public async Task GetByID_LongIdentity_IsSupported()
         {
             var id = await AddPerson("Alan Turing", 41);
 
             var person = await _repository.GetByID((long)(int)id);
 
-            Assert.NotNull(person);
-            Assert.Equal("Alan Turing", person.Name);
+            Assert.That(person, Is.Not.Null);
+            Assert.That(person.Name, Is.EqualTo("Alan Turing"));
         }
 
-        [Fact]
+        [Test]
         public async Task GetAll_ReturnsAllEntities()
         {
             await AddPerson("Ada Lovelace", 36);
@@ -90,10 +90,10 @@ namespace Infrastructure.Data.Dapper.IntegrationTests
 
             var people = await _repository.GetAll();
 
-            Assert.Equal(2, people.Count());
+            Assert.That(people.Count(), Is.EqualTo(2));
         }
 
-        [Fact]
+        [Test]
         public async Task GetAll_WithPredicate_FiltersResults()
         {
             await AddPerson("Ada Lovelace", 36);
@@ -101,11 +101,12 @@ namespace Infrastructure.Data.Dapper.IntegrationTests
 
             var people = await _repository.GetAll(person => person.Age > 50);
 
-            var single = Assert.Single(people);
-            Assert.Equal("Grace Hopper", single.Name);
+            Assert.That(people, Has.Exactly(1).Items);
+            var single = people.Single();
+            Assert.That(single.Name, Is.EqualTo("Grace Hopper"));
         }
 
-        [Fact]
+        [Test]
         public async Task Update_PersistsChanges()
         {
             var id = (int)await AddPerson("Ada", 30);
@@ -116,11 +117,11 @@ namespace Infrastructure.Data.Dapper.IntegrationTests
             await _repository.Update(person, id);
 
             var updated = await _repository.GetByID(id);
-            Assert.Equal("Ada Lovelace", updated.Name);
-            Assert.Equal(36, updated.Age);
+            Assert.That(updated.Name, Is.EqualTo("Ada Lovelace"));
+            Assert.That(updated.Age, Is.EqualTo(36));
         }
 
-        [Fact]
+        [Test]
         public async Task DeleteBy_Entity_RemovesIt()
         {
             var id = (int)await AddPerson("Ada Lovelace", 36);
@@ -128,55 +129,55 @@ namespace Infrastructure.Data.Dapper.IntegrationTests
 
             await _repository.DeleteBy(person);
 
-            Assert.Null(await _repository.GetByID(id));
+            Assert.That(await _repository.GetByID(id), Is.Null);
         }
 
-        [Fact]
+        [Test]
         public async Task DeleteBy_Id_RemovesIt()
         {
             var id = (int)await AddPerson("Ada Lovelace", 36);
 
             await _repository.DeleteBy(id);
 
-            Assert.Null(await _repository.GetByID(id));
+            Assert.That(await _repository.GetByID(id), Is.Null);
         }
 
-        [Fact]
+        [Test]
         public async Task DeleteBy_MissingId_ThrowsArgumentNullException()
         {
             await Assert.ThrowsAsync<ArgumentNullException>(() => _repository.DeleteBy(999));
         }
 
-        [Fact]
+        [Test]
         public async Task FindByID_ReflectsExistence()
         {
             var id = (int)await AddPerson("Ada Lovelace", 36);
 
-            Assert.True(await _repository.FindByID(id));
-            Assert.False(await _repository.FindByID(999));
+            Assert.That(await _repository.FindByID(id), Is.True);
+            Assert.That(await _repository.FindByID(999), Is.False);
         }
 
-        [Fact]
+        [Test]
         public async Task Commit_PersistsChangesMadeInTransaction()
         {
             _unitOfWork.Begin();
             var id = (int)await AddPerson("Ada Lovelace", 36);
             _unitOfWork.Commit();
 
-            Assert.NotNull(await _repository.GetByID(id));
+            Assert.That(await _repository.GetByID(id), Is.Not.Null);
         }
 
-        [Fact]
+        [Test]
         public async Task Rollback_DiscardsChangesMadeInTransaction()
         {
             _unitOfWork.Begin();
             var id = (int)await AddPerson("Ada Lovelace", 36);
             _unitOfWork.Rollback();
 
-            Assert.Null(await _repository.GetByID(id));
+            Assert.That(await _repository.GetByID(id), Is.Null);
         }
 
-        [Fact]
+        [Test]
         public async Task Rollback_DiscardsUpdateMadeInTransaction()
         {
             var id = (int)await AddPerson("Ada", 30);
@@ -188,7 +189,7 @@ namespace Infrastructure.Data.Dapper.IntegrationTests
             _unitOfWork.Rollback();
 
             var current = await _repository.GetByID(id);
-            Assert.Equal("Ada", current.Name);
+            Assert.That(current.Name, Is.EqualTo("Ada"));
         }
     }
 }

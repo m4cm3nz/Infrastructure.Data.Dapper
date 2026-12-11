@@ -211,7 +211,7 @@ dotnet build
 dotnet test
 ```
 
-The tests need no database server. The unit tests use NSubstitute, and the integration tests use an in-memory
+The tests need no database server. The tests use NUnit 5, run in parallel, and the unit tests use NSubstitute, and the integration tests use an in-memory
 SQLite database to cover CRUD operations and transaction commit/rollback behavior.
 
 ## Contributing

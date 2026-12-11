@@ -8,33 +8,33 @@ namespace Infrastructure.Data.Dapper.UnitTests
         private static UnitOfWork CreateUnitOfWork() =>
             new(new SqliteConnection("Data Source=:memory:"));
 
-        [Fact]
+        [Test]
         public void Constructor_NullConnection_ThrowsArgumentNullException()
         {
             Assert.Throws<ArgumentNullException>(() => new UnitOfWork(null!));
         }
 
-        [Fact]
+        [Test]
         public void Id_IsUniquePerInstance()
         {
             using var first = CreateUnitOfWork();
             using var second = CreateUnitOfWork();
 
-            Assert.NotEqual(Guid.Empty, first.Id);
-            Assert.NotEqual(first.Id, second.Id);
+            Assert.That(first.Id, Is.Not.EqualTo(Guid.Empty));
+            Assert.That(second.Id, Is.Not.EqualTo(first.Id));
         }
 
-        [Fact]
+        [Test]
         public async Task GetOpenedConnectionAsync_ClosedConnection_OpensIt()
         {
             using var unitOfWork = CreateUnitOfWork();
 
             var connection = await unitOfWork.GetOpenedConnectionAsync();
 
-            Assert.Equal(ConnectionState.Open, connection.State);
+            Assert.That(connection.State, Is.EqualTo(ConnectionState.Open));
         }
 
-        [Fact]
+        [Test]
         public async Task GetOpenedConnectionAsync_AlreadyOpen_ReturnsSameConnection()
         {
             using var unitOfWork = CreateUnitOfWork();
@@ -42,21 +42,21 @@ namespace Infrastructure.Data.Dapper.UnitTests
             var first = await unitOfWork.GetOpenedConnectionAsync();
             var second = await unitOfWork.GetOpenedConnectionAsync();
 
-            Assert.Same(first, second);
-            Assert.Equal(ConnectionState.Open, second.State);
+            Assert.That(second, Is.SameAs(first));
+            Assert.That(second.State, Is.EqualTo(ConnectionState.Open));
         }
 
-        [Fact]
+        [Test]
         public void Begin_OpensConnectionAndStartsTransaction()
         {
             using var unitOfWork = CreateUnitOfWork();
 
             unitOfWork.Begin();
 
-            Assert.NotNull(unitOfWork.Transaction);
+            Assert.That(unitOfWork.Transaction, Is.Not.Null);
         }
 
-        [Fact]
+        [Test]
         public void Begin_WithActiveTransaction_IsNoOp()
         {
             using var unitOfWork = CreateUnitOfWork();
@@ -65,10 +65,10 @@ namespace Infrastructure.Data.Dapper.UnitTests
 
             unitOfWork.Begin();
 
-            Assert.Same(first, unitOfWork.Transaction);
+            Assert.That(unitOfWork.Transaction, Is.SameAs(first));
         }
 
-        [Fact]
+        [Test]
         public void Commit_WithoutActiveTransaction_ThrowsInvalidOperationException()
         {
             using var unitOfWork = CreateUnitOfWork();
@@ -76,7 +76,7 @@ namespace Infrastructure.Data.Dapper.UnitTests
             Assert.Throws<InvalidOperationException>(unitOfWork.Commit);
         }
 
-        [Fact]
+        [Test]
         public void Rollback_WithoutActiveTransaction_ThrowsInvalidOperationException()
         {
             using var unitOfWork = CreateUnitOfWork();
@@ -84,7 +84,7 @@ namespace Infrastructure.Data.Dapper.UnitTests
             Assert.Throws<InvalidOperationException>(unitOfWork.Rollback);
         }
 
-        [Fact]
+        [Test]
         public void Commit_ClearsTransaction()
         {
             using var unitOfWork = CreateUnitOfWork();
@@ -92,10 +92,10 @@ namespace Infrastructure.Data.Dapper.UnitTests
 
             unitOfWork.Commit();
 
-            Assert.Null(unitOfWork.Transaction);
+            Assert.That(unitOfWork.Transaction, Is.Null);
         }
 
-        [Fact]
+        [Test]
         public void Rollback_ClearsTransaction()
         {
             using var unitOfWork = CreateUnitOfWork();
@@ -103,10 +103,10 @@ namespace Infrastructure.Data.Dapper.UnitTests
 
             unitOfWork.Rollback();
 
-            Assert.Null(unitOfWork.Transaction);
+            Assert.That(unitOfWork.Transaction, Is.Null);
         }
 
-        [Fact]
+        [Test]
         public void Commit_AllowsStartingNewTransaction()
         {
             using var unitOfWork = CreateUnitOfWork();
@@ -115,10 +115,10 @@ namespace Infrastructure.Data.Dapper.UnitTests
 
             unitOfWork.Begin();
 
-            Assert.NotNull(unitOfWork.Transaction);
+            Assert.That(unitOfWork.Transaction, Is.Not.Null);
         }
 
-        [Fact]
+        [Test]
         public void Dispose_CalledTwice_DoesNotThrow()
         {
             var unitOfWork = CreateUnitOfWork();
@@ -127,7 +127,7 @@ namespace Infrastructure.Data.Dapper.UnitTests
             unitOfWork.Dispose();
         }
 
-        [Fact]
+        [Test]
         public void Dispose_WithActiveTransaction_DoesNotThrow()
         {
             var unitOfWork = CreateUnitOfWork();
@@ -136,7 +136,7 @@ namespace Infrastructure.Data.Dapper.UnitTests
             unitOfWork.Dispose();
         }
 
-        [Fact]
+        [Test]
         public async Task GetOpenedConnectionAsync_AfterDispose_ThrowsObjectDisposedException()
         {
             var unitOfWork = CreateUnitOfWork();
@@ -146,7 +146,7 @@ namespace Infrastructure.Data.Dapper.UnitTests
                 unitOfWork.GetOpenedConnectionAsync);
         }
 
-        [Fact]
+        [Test]
         public void Begin_AfterDispose_ThrowsObjectDisposedException()
         {
             var unitOfWork = CreateUnitOfWork();
