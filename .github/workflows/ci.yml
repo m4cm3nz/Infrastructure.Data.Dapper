@@ -29,7 +29,7 @@ jobs:
       - name: Build
         run: dotnet build -c Release --no-restore
 
-      # Temporary: remove after 10.0.1 is published and set PackageValidationBaselineVersion to 10.0.1.
+      # Temporary: remove after 10.1.0 is published and set PackageValidationBaselineVersion to 10.1.0.
       - name: Check public API compatibility with 8.0.0
         run: eng/check-api-compat.sh
 

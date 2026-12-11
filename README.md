@@ -187,18 +187,80 @@ public class PersonRepository(IUnitOfWork unitOfWork) : BaseRepository<Person>(u
 
 | Package version | Target framework | Status |
 |---|---|---|
-| 10.x | net10.0 | Supported (not published on nuget.org yet) |
+| 10.x | net10.0 | Supported (first on nuget.org: 10.1.0) |
 | 8.x | net8.0 | Not supported (.NET 8 support ended on 2026-11-10) |
 | 6.x | net6.0 | Not supported |
 | 2.x | net5.0 | Not supported |
 | 1.x | netcoreapp3.1 | Not supported |
 
-Version 10.0.0 was tagged but never published to nuget.org. 10.0.1 will be the first 10.x package.
+Versions 10.0.0 and 10.0.1 were never published to nuget.org. 10.1.0 is the first 10.x package.
 
 The major version follows the .NET version (8.x → net8.0, 10.x → net10.0). Minor and patch versions follow
 Semantic Versioning: they never break the public API. Breaking changes only ship in a major version, are listed
 under "Breaking changes" in the [CHANGELOG](https://github.com/m4cm3nz/Infrastructure.Data.Dapper/blob/master/CHANGELOG.md), and come with migration notes. Members are marked
 `[Obsolete]` for at least one minor version before they are removed.
+
+## Migrating to the typed-key API
+
+Since 10.1.0, `Repository<TEntity>` and `BaseRepository<TEntity>` (with `dynamic` keys) are marked `[Obsolete]`.
+Your code still compiles and behaves the same, with warning CS0618.
+
+### Timeline
+
+| Version | What happens |
+|---|---|
+| 10.1.0 | The dynamic API is deprecated. The compiler shows warnings. Nothing breaks. |
+| 11.0.0 or later | The dynamic API can be removed. Removal will not happen before 11.0.0. There is no fixed removal version yet. |
+
+### What to replace
+
+| Obsolete | Replacement |
+|---|---|
+| `Repository<TEntity>` | `Repository<TEntity, TKey>` |
+| `BaseRepository<TEntity>` | `BaseRepository<TEntity, TKey>` |
+| `IRepository<TEntity>` (in DI registrations and constructor parameters) | `IRepository<TEntity, TKey>` |
+| `Add(entity)` returning `dynamic` | `Add(entity)` returning `TKey` |
+| `GetByID(dynamic id)`, `FindByID(dynamic id)`, `DeleteBy(dynamic id)` | The same methods, with `TKey id` |
+| `Update(entity, dynamic id)` | `Update(entity, TKey id)` |
+
+### Choose `TKey`
+
+Use the type of the key property of the entity: `int` or `long` for a `[Key]` identity column, `Guid` or `string` for an
+`[ExplicitKey]` property. The entity must have exactly one key property.
+
+```csharp
+// before
+public class PersonRepository(IUnitOfWork unitOfWork) : BaseRepository<Person>(unitOfWork) { }
+
+// after: Person.Id is an int
+public class PersonRepository(IUnitOfWork unitOfWork) : BaseRepository<Person, int>(unitOfWork) { }
+```
+
+### Subclasses that override `dynamic` members
+
+Change the type of the parameters and of the return value in the `override`:
+
+```csharp
+// before
+public override async Task<dynamic> Add(Person entity) { /* ... */ }
+public override async Task<Person> GetByID(dynamic id) { /* ... */ }
+
+// after
+public override async Task<int> Add(Person entity) { /* ... */ }
+public override async Task<Person> GetByID(int id) { /* ... */ }
+```
+
+### DI registrations
+
+```csharp
+// before
+services.AddScoped<IRepository<Person>, PersonRepository>();
+
+// after
+services.AddScoped<IRepository<Person, int>, PersonRepository>();
+```
+
+Change every constructor parameter and field of type `IRepository<Person>` to `IRepository<Person, int>` too.
 
 ## Migration
 
