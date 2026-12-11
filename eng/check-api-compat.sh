@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Fails when the public API of the library breaks compatibility with the published 8.0.0 package.
 #
-# TEMPORARY CHECK. Remove this script, its step in .github/workflows/ci.yml and its docs after 10.0.1 is
-# published. Then set <PackageValidationBaselineVersion>10.0.1</PackageValidationBaselineVersion> in the
+# TEMPORARY CHECK. Remove this script, its step in .github/workflows/ci.yml and its docs after 10.1.0 is
+# published. Then set <PackageValidationBaselineVersion>10.1.0</PackageValidationBaselineVersion> in the
 # library csproj (a baseline of 8.0.0 does not work: the target framework changed from net8.0 to net10.0).
 #
 # Usage (from the repo root): eng/check-api-compat.sh

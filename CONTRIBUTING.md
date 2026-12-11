@@ -48,11 +48,11 @@ design can be discussed first.
   mock or override the protected members exposed by the repository base class.
 - Integration tests (`Infrastructure.Data.Dapper.IntegrationTests`) use SQLite in-memory
   and require no external infrastructure.
-- Use xUnit. Follow the naming pattern in existing test files.
+- Use NUnit 5. Follow the naming pattern in existing test files. Each test runs on a new fixture instance and tests run in parallel (`AssemblyConfig.cs` in each test project); `ConventionTests.cs` fails if someone turns this off. Do not share mutable state between tests. These rules come from the shared test standard of the `Infrastructure.Data.*` and `Person.Model.*` repositories.
 - Run `dotnet test` before every PR. A bug fix needs a test that fails without the fix.
 
-Until 10.0.1 is published, CI also compares the public API with the published 8.0.0 package. Run the same check
-locally with `eng/check-api-compat.sh` (needs the .NET 10 SDK and network access). Remove this check after 10.0.1 is
+Until 10.1.0 is published, CI also compares the public API with the published 8.0.0 package. Run the same check
+locally with `eng/check-api-compat.sh` (needs the .NET 10 SDK and network access). Remove this check after 10.1.0 is
 published.
 
 ### Commit messages

@@ -4,9 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [10.1.0] - 2026-12-11
+
+First `net10.0` version on nuget.org. Versions 10.0.0 and 10.0.1 were never published to nuget.org (10.0.0 was tagged, but its publish run failed; 10.0.1 was never tagged). 10.1.0 includes everything listed under [10.0.1] and [10.0.0] below, plus the changes below. To move from the dynamic API to the typed-key API, see [Migrating to the typed-key API](https://github.com/m4cm3nz/Infrastructure.Data.Dapper/blob/master/README.md#migrating-to-the-typed-key-api).
+
 ### Added
 - Typed-key API: `Repository<TEntity, TKey>` and `BaseRepository<TEntity, TKey>`, implementing `IRepository<TEntity, TKey>` from `Infrastructure.Data.Abstractions` 10.1.0. The key is `int`, `long`, `Guid` or `string`. `Add` returns the key (generated for `[Key]`, set by the caller for `[ExplicitKey]`).
-- CI check of the public API against the published 8.0.0 package (`eng/check-api-compat.sh`, Microsoft ApiCompat tool pinned in `.config/dotnet-tools.json`, package verified by SHA-512). The `build-and-test` job fails on any break. Temporary: remove it after 10.0.1 is published and set `PackageValidationBaselineVersion` to 10.0.1.
+- CI check of the public API against the published 8.0.0 package (`eng/check-api-compat.sh`, Microsoft ApiCompat tool pinned in `.config/dotnet-tools.json`, package verified by SHA-512). The `build-and-test` job fails on any break. Temporary: remove it after 10.1.0 is published and set `PackageValidationBaselineVersion` to 10.1.0.
 - `CLAUDE.md`: guide for coding agents working in this repository.
 - README sections: Quick start, Usage, Compatibility and versioning, Migration (8.x to 10.x), Building and testing. Badges and all links are absolute, because the README is also the NuGet package README.
 
@@ -21,15 +25,22 @@ All notable changes to this project are documented in this file. The format is b
 - Package metadata: `PackageId` and `Title` set explicitly. `GeneratePackageOnBuild` removed: the publish workflow runs `dotnet pack` explicitly. No public API or behavior change.
 - `Dapper` 2.1.79 to 2.1.100. `Dapper.Contrib` (2.0.78) was already the latest. No public API or behavior change.
 
+### Documentation
+- README section "Migrating to the typed-key API".
+- `CONTRIBUTING.md` names NUnit 5 and the shared test standard.
+- CHANGELOG history corrected against nuget.org: the 5.0.0 entry is 2.0.0, and the dates of 2.0.0, 6.0.0 and 8.0.0 are the real publish dates. Version 1.0.1 added.
+
 ## [10.0.1] - 2026-12-10
 
-First `net10.0` version on nuget.org. Version 10.0.0 was tagged (`v10.0.0`) but **never published to nuget.org**: the publish run of 2026-07-03 failed at the NuGet login step. 10.0.1 contains all the changes listed under 10.0.0, plus the changes below. No public API or behavior change from 10.0.0.
+> Never published to nuget.org and never tagged. These changes ship in 10.1.0.
+
+Version 10.0.0 was tagged (`v10.0.0`) but never published to nuget.org: the publish run of 2026-07-03 failed at the NuGet login step. 10.0.1 contains all the changes listed under 10.0.0, plus the changes below. No public API or behavior change from 10.0.0.
 
 ### Added
 - `LICENSE` file (MIT). The package already declared `PackageLicenseExpression` MIT; GitHub now detects the license too.
 - `.github/dependabot.yml`: weekly NuGet and GitHub Actions updates, minor and patch grouped. Major updates of `Microsoft.*`, `System.*` and `Infrastructure.Data.*` packages are ignored, because the major version follows .NET.
 - `.editorconfig`, shared by the `Infrastructure.Data.*` and `Person.Model.*` repositories. Style rules are suggestions only.
-- Package validation (`EnablePackageValidation`) in the library project. The baseline version (`10.0.1`) is added after 10.0.1 is on nuget.org; from then on, `dotnet pack` fails on an accidental breaking change in a minor or patch release.
+- Package validation (`EnablePackageValidation`) in the library project. The baseline version is added after the first 10.x is on nuget.org; from then on, `dotnet pack` fails on an accidental breaking change in a minor or patch release.
 
 ### Changed
 - Package metadata: `NeutralLanguage` set to `en`. The library has no resources, so this has no runtime effect.
@@ -47,7 +58,7 @@ First `net10.0` version on nuget.org. Version 10.0.0 was tagged (`v10.0.0`) but 
 
 ## [10.0.0] - 2026-07-02
 
-> Tagged as `v10.0.0` but never published to nuget.org. These changes ship in 10.0.1.
+> Tagged as `v10.0.0` but never published to nuget.org. These changes ship in 10.1.0.
 
 ### Breaking changes
 - `BaseRepository<TEntity>` constructor parameter changed from `IUnitOfWork` field assignment to primary constructor — subclasses using `_unitOfWork` directly should switch to the `UnitOfWork` property. The `_unitOfWork` field is kept as `[Obsolete]` for this transition.
@@ -79,18 +90,22 @@ First `net10.0` version on nuget.org. Version 10.0.0 was tagged (`v10.0.0`) but 
 - `UnitOfWork.Dispose()` with an active transaction no longer throws — the transaction is disposed cleanly before the connection.
 - `UnitOfWork.GetOpenedConnectionAsync()` now reopens broken connections instead of returning them in a broken state.
 
-## [8.0.0] - 2024-01-01
+## [8.0.0] - 2024-01-29
 
 ### Changed
 - Target framework updated to `net8.0`.
 - Dependencies updated to .NET 8 compatible versions.
 
-## [6.0.0] - 2022-01-01
+## [6.0.0] - 2022-01-25
 
 ### Changed
 - Target framework updated to `net6.0`.
 
-## [5.0.0] - 2021-01-01
+## [2.0.0] - 2021-10-25
 
 ### Changed
 - Target framework updated to `net5.0`.
+
+## [1.0.1] - 2021-01-21
+
+First package with a published date on nuget.org. Version 1.0.0 is also on nuget.org, but with a placeholder date (1900-01-01).
