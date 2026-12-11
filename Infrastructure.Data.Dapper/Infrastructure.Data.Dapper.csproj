@@ -31,7 +31,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="Dapper.Contrib" Version="2.0.78" />
-		<PackageReference Include="Dapper" Version="2.1.79" />
+		<PackageReference Include="Dapper" Version="2.1.100" />
 		<PackageReference Include="Infrastructure.Data.Abstractions" Version="8.0.0" />
 		<None Include="..\README.md" Pack="true" PackagePath="\"/>
 	</ItemGroup>
