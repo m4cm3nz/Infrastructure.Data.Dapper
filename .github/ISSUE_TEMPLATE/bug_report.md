@@ -26,4 +26,3 @@ labels: bug
 
 - Package version:
 - .NET version:
-- Database / ADO.NET provider:

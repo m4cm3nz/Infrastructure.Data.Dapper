@@ -1,8 +1,11 @@
 # Infrastructure.Data.Dapper
 
-A .NET 10.0 Repository and UnitOfWork implementation over [Dapper.Contrib](https://www.nuget.org/packages/Dapper.Contrib).
+[![CI](https://github.com/m4cm3nz/Infrastructure.Data.Dapper/actions/workflows/ci.yml/badge.svg)](https://github.com/m4cm3nz/Infrastructure.Data.Dapper/actions/workflows/ci.yml) [![NuGet](https://img.shields.io/nuget/v/Infrastructure.Data.Dapper)](https://www.nuget.org/packages/Infrastructure.Data.Dapper) [![NuGet downloads](https://img.shields.io/nuget/dt/Infrastructure.Data.Dapper)](https://www.nuget.org/packages/Infrastructure.Data.Dapper) [![License](https://img.shields.io/github/license/m4cm3nz/Infrastructure.Data.Dapper)](https://github.com/m4cm3nz/Infrastructure.Data.Dapper/blob/master/LICENSE)
 
-[![NuGet](https://img.shields.io/nuget/v/Infrastructure.Data.Dapper.svg)](https://www.nuget.org/packages/Infrastructure.Data.Dapper)
+A Repository and Unit of Work implementation over [Dapper.Contrib](https://www.nuget.org/packages/Dapper.Contrib) for .NET 10 (`net10.0`).
+It implements the `IRepository<TEntity>` and `IUnitOfWork` interfaces of
+[Infrastructure.Data.Abstractions](https://www.nuget.org/packages/Infrastructure.Data.Abstractions) and works with
+any ADO.NET `DbConnection` that Dapper.Contrib supports, such as SQL Server, PostgreSQL, MySQL or SQLite.
 
 ## Installation
 
@@ -10,7 +13,47 @@ A .NET 10.0 Repository and UnitOfWork implementation over [Dapper.Contrib](https
 dotnet add package Infrastructure.Data.Dapper
 ```
 
+Also add the ADO.NET provider of your database, for example `Microsoft.Data.SqlClient` (SQL Server),
+`Npgsql` (PostgreSQL) or `Microsoft.Data.Sqlite` (SQLite).
+
+## Quick start
+
+This program uses an in-memory SQLite database, so it runs without a database server
+(`dotnet add package Microsoft.Data.Sqlite`):
+
+```csharp
+using Dapper;
+using Dapper.Contrib.Extensions;
+using Infrastructure.Data.Dapper;
+using Microsoft.Data.Sqlite;
+
+using var unitOfWork = new UnitOfWork(new SqliteConnection("Data Source=:memory:"));
+
+// An in-memory database exists while its connection is open. The unit of work keeps the connection open.
+var connection = await unitOfWork.GetOpenedConnectionAsync();
+await connection.ExecuteAsync(
+    "CREATE TABLE People (Id INTEGER PRIMARY KEY AUTOINCREMENT, Name TEXT NOT NULL, Age INTEGER NOT NULL)");
+
+var repository = new Repository<Person>(unitOfWork);
+
+var id = await repository.Add(new Person { Name = "Ada Lovelace", Age = 36 });
+Person person = await repository.GetByID(id);
+
+Console.WriteLine($"{person.Id}: {person.Name}, {person.Age}"); // 1: Ada Lovelace, 36
+
+[Table("People")]
+public class Person
+{
+    [Key]
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public int Age { get; set; }
+}
+```
+
 ## Usage
+
+### Mapping entities
 
 Map your entity with Dapper.Contrib attributes:
 
@@ -22,15 +65,25 @@ public class Person
 {
     [Key]
     public int Id { get; set; }
-    public string Name { get; set; }
+    public string Name { get; set; } = "";
     public int Age { get; set; }
 }
 ```
+
+- `[Table("People")]` sets the table name. Without it, Dapper.Contrib uses the class name plus `s` (`Persons`).
+- `[Key]` marks a key that the database generates (identity or autoincrement). A property named `Id` is a key by
+  convention.
+- `[ExplicitKey]` marks a key that your code sets, for example a `Guid` or a `string`.
+
+See [Dapper.Contrib](https://github.com/DapperLib/Dapper.Contrib) for all the attributes.
+
+### Repository operations
 
 Create a `UnitOfWork` over any `DbConnection` and use the generic `Repository<T>`:
 
 ```csharp
 using Infrastructure.Data.Dapper;
+using Microsoft.Data.SqlClient;
 
 using var unitOfWork = new UnitOfWork(new SqlConnection(connectionString));
 var repository = new Repository<Person>(unitOfWork);
@@ -41,6 +94,20 @@ var all = await repository.GetAll();
 await repository.Update(person, id);
 await repository.DeleteBy(person);
 ```
+
+The `UnitOfWork` owns the connection: `Dispose()` disposes the active transaction (if any) and the connection.
+Repositories open the connection when they need it.
+
+| Member | Returns | Behavior |
+|---|---|---|
+| `Add(entity)` | `Task<dynamic>` | Inserts the entity. For a `[Key]` property, returns the generated key. |
+| `GetByID(id)` | `Task<TEntity>` | Returns the entity with this key, or `null`. The key can be any type that Dapper.Contrib supports (`int`, `long`, `Guid`, `string`). |
+| `FindByID(id)` | `Task<bool>` | Returns `true` when an entity with this key exists. |
+| `GetAll()` | `Task<IEnumerable<TEntity>>` | Returns all the rows of the table. |
+| `GetAll(predicate)` | `Task<IEnumerable<TEntity>>` | Loads all the rows of the table, then filters them in memory (see the note below). |
+| `Update(entity, id)` | `Task` | Updates the row of the entity. The entity's own key selects the row; `id` is not used, it is part of the `IRepository<TEntity>` contract. |
+| `DeleteBy(entity)` | `Task` | Deletes the row of the entity. |
+| `DeleteBy(id)` | `Task` | Loads the entity with this key and deletes it. Throws `ArgumentNullException` when no entity has this key. |
 
 ### Transactions
 
@@ -62,11 +129,20 @@ catch
 }
 ```
 
+- `Begin()` opens the connection if it is closed and starts a transaction. If a transaction is already active,
+  `Begin()` does nothing and the next operations join that transaction.
+- `Commit()` and `Rollback()` throw `InvalidOperationException` when no transaction is active.
+- After `Commit()` or `Rollback()`, `Transaction` is `null` again.
+
 ### Custom repositories
 
 Inherit from `BaseRepository<T>` to add entity-specific queries:
 
 ```csharp
+using Dapper;
+using Infrastructure.Data.Abstractions;
+using Infrastructure.Data.Dapper;
+
 public class PersonRepository(IUnitOfWork unitOfWork) : BaseRepository<Person>(unitOfWork)
 {
     public async Task<IEnumerable<Person>> GetAdults()
@@ -82,6 +158,52 @@ public class PersonRepository(IUnitOfWork unitOfWork) : BaseRepository<Person>(u
 > since Dapper.Contrib does not translate expressions to SQL. For large tables
 > prefer a dedicated SQL query as shown above.
 
+## Compatibility and versioning
+
+| Package version | Target framework | Status |
+|---|---|---|
+| 10.x | net10.0 | Supported (not published on nuget.org yet) |
+| 8.x | net8.0 | Not supported (.NET 8 support ended on 2026-11-10) |
+| 6.x | net6.0 | Not supported |
+| 2.x | net5.0 | Not supported |
+| 1.x | netcoreapp3.1 | Not supported |
+
+Version 10.0.0 was tagged but never published to nuget.org. 10.0.1 will be the first 10.x package.
+
+The major version follows the .NET version (8.x → net8.0, 10.x → net10.0). Minor and patch versions follow
+Semantic Versioning: they never break the public API. Breaking changes only ship in a major version, are listed
+under "Breaking changes" in the [CHANGELOG](https://github.com/m4cm3nz/Infrastructure.Data.Dapper/blob/master/CHANGELOG.md), and come with migration notes. Members are marked
+`[Obsolete]` for at least one minor version before they are removed.
+
+## Migration
+
+### From 8.x to 10.x
+
+These are the breaking changes and deprecations of 10.x. The
+[CHANGELOG](https://github.com/m4cm3nz/Infrastructure.Data.Dapper/blob/master/CHANGELOG.md#1000---2026-07-02) has the full list.
+
+1. **Target framework.** 10.x targets `net10.0` only. Move your project to `net10.0`, or stay on 8.x.
+2. **`Commit()` and `Rollback()` without a transaction.** They now throw `InvalidOperationException` when no
+   transaction is active (the behavior was undefined in 8.x). Call `Begin()` first.
+3. **`BaseRepository<TEntity>._unitOfWork` is obsolete.** The field still works, but the compiler shows warning
+   `CS0618`. In your subclasses, use the `UnitOfWork` property instead. The field will be removed in the next
+   major version.
+
+   ```csharp
+   // 8.x
+   var connection = await _unitOfWork.GetOpenedConnectionAsync();
+
+   // 10.x
+   var connection = await UnitOfWork.GetOpenedConnectionAsync();
+   ```
+
+The library now has nullable annotations: `UnitOfWork.Transaction` is `IDbTransaction?`. If your project enables
+nullable reference types, you can get new nullable warnings.
+
+These behavior changes need no code change: `Begin()` opens a closed connection and reuses an active
+transaction, `GetByID` accepts `long`, `Guid` and `string` keys (8.x converted every key to `int`), and calling
+`UnitOfWork.Dispose()` twice no longer throws.
+
 ## Building and testing
 
 ```shell
@@ -89,9 +211,13 @@ dotnet build
 dotnet test
 ```
 
-The test suite includes unit tests and SQLite in-memory integration tests
-covering CRUD operations and transaction commit/rollback behavior.
+The tests need no database server. The unit tests use NSubstitute, and the integration tests use an in-memory
+SQLite database to cover CRUD operations and transaction commit/rollback behavior.
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](https://github.com/m4cm3nz/Infrastructure.Data.Dapper/blob/master/CONTRIBUTING.md).
 
 ## License
 
-[MIT](https://opensource.org/licenses/MIT)
+MIT. See [LICENSE](https://github.com/m4cm3nz/Infrastructure.Data.Dapper/blob/master/LICENSE).

@@ -1,11 +1,17 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+- `CLAUDE.md`: guide for coding agents working in this repository.
+- README sections: Quick start, Usage, Compatibility and versioning, Migration (8.x to 10.x), Building and testing. Badges and all links are absolute, because the README is also the NuGet package README.
+
+### Changed
+- `CODE_OF_CONDUCT.md`, issue templates and pull request template now match the shared standard of the `Infrastructure.Data.*` and `Person.Model.*` repositories.
+- `CONTRIBUTING.md` follows the shared skeleton.
+- Package metadata: `PackageId` and `Title` set explicitly. `GeneratePackageOnBuild` removed: the publish workflow runs `dotnet pack` explicitly. No public API or behavior change.
 
 ## [10.0.1] - 2026-12-10
 
@@ -35,6 +41,11 @@ First `net10.0` version on nuget.org. Version 10.0.0 was tagged (`v10.0.0`) but 
 
 > Tagged as `v10.0.0` but never published to nuget.org. These changes ship in 10.0.1.
 
+### Breaking changes
+- `BaseRepository<TEntity>` constructor parameter changed from `IUnitOfWork` field assignment to primary constructor — subclasses using `_unitOfWork` directly should switch to the `UnitOfWork` property. The `_unitOfWork` field is kept as `[Obsolete]` for this transition.
+- `UnitOfWork` constructor now requires `DbConnection` instead of `IDbConnection`. Replace `new UnitOfWork(connection)` where `connection` is typed as `IDbConnection` with a concrete `DbConnection` subclass (e.g. `SqlConnection`, `NpgsqlConnection`).
+- `UnitOfWork.Commit()` and `UnitOfWork.Rollback()` now throw `InvalidOperationException` when called without an active transaction (previously undefined behavior).
+
 ### Added
 - `Infrastructure.Data.Dapper.UnitTests` project with 22 unit tests covering `UnitOfWork` and `BaseRepository` guard clauses and behavioral contracts.
 - `Infrastructure.Data.Dapper.IntegrationTests` project with 14 integration tests covering full CRUD cycle, transaction commit/rollback, and multi-key identity support — all running against SQLite in-memory (no external database required).
@@ -59,11 +70,6 @@ First `net10.0` version on nuget.org. Version 10.0.0 was tagged (`v10.0.0`) but 
 - `UnitOfWork.Dispose()` called twice no longer throws.
 - `UnitOfWork.Dispose()` with an active transaction no longer throws — the transaction is disposed cleanly before the connection.
 - `UnitOfWork.GetOpenedConnectionAsync()` now reopens broken connections instead of returning them in a broken state.
-
-### Breaking changes
-- `BaseRepository<TEntity>` constructor parameter changed from `IUnitOfWork` field assignment to primary constructor — subclasses using `_unitOfWork` directly should switch to the `UnitOfWork` property. The `_unitOfWork` field is kept as `[Obsolete]` for this transition.
-- `UnitOfWork` constructor now requires `DbConnection` instead of `IDbConnection`. Replace `new UnitOfWork(connection)` where `connection` is typed as `IDbConnection` with a concrete `DbConnection` subclass (e.g. `SqlConnection`, `NpgsqlConnection`).
-- `UnitOfWork.Commit()` and `UnitOfWork.Rollback()` now throw `InvalidOperationException` when called without an active transaction (previously undefined behavior).
 
 ## [8.0.0] - 2024-01-01
 
