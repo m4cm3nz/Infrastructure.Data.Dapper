@@ -13,6 +13,7 @@ All notable changes to this project are documented in this file. The format is b
 - `CODE_OF_CONDUCT.md`, issue templates and pull request template now match the shared standard of the `Infrastructure.Data.*` and `Person.Model.*` repositories.
 - `CONTRIBUTING.md` follows the shared skeleton.
 - Package metadata: `PackageId` and `Title` set explicitly. `GeneratePackageOnBuild` removed: the publish workflow runs `dotnet pack` explicitly. No public API or behavior change.
+- `Dapper` 2.1.79 to 2.1.100. `Dapper.Contrib` (2.0.78) was already the latest. No public API or behavior change.
 
 ## [10.0.1] - 2026-12-10
 
