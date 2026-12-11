@@ -4,6 +4,9 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Changed
+- Package validation baseline set to 10.1.0 (`PackageValidationBaselineVersion`): `dotnet pack` now fails on any breaking change to the public API. The temporary API check against 8.0.0 (`eng/check-api-compat.sh`, `.config/dotnet-tools.json`, CI step) is removed. No public API or behavior change.
+
 ## [10.1.0] - 2026-12-11
 
 First `net10.0` version on nuget.org. Versions 10.0.0 and 10.0.1 were never published to nuget.org (10.0.0 was tagged, but its publish run failed; 10.0.1 was never tagged). 10.1.0 includes everything listed under [10.0.1] and [10.0.0] below, plus the changes below. To move from the dynamic API to the typed-key API, see [Migrating to the typed-key API](https://github.com/m4cm3nz/Infrastructure.Data.Dapper/blob/master/README.md#migrating-to-the-typed-key-api).
