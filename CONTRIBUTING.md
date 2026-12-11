@@ -69,7 +69,7 @@ Put the issue number in the PR title, for example `feat: add async Begin overloa
 
 - A breaking change to the public API ships only in a major version. The major version follows .NET.
 - Mark a member `[Obsolete]` for at least one minor version before you remove it.
-- List the change under `### Breaking changes` in the [CHANGELOG](CHANGELOG.md) and add migration notes to the README.
+- List the change under `### Breaking changes` in the [CHANGELOG](https://github.com/m4cm3nz/Infrastructure.Data.Dapper/blob/master/CHANGELOG.md) and add migration notes to the README.
 - Package validation (`EnablePackageValidation`) fails `dotnet pack` on an accidental break.
 
 ### Comments
