@@ -49,6 +49,7 @@ design can be discussed first.
 - Integration tests (`Infrastructure.Data.Dapper.IntegrationTests`) use SQLite in-memory
   and require no external infrastructure.
 - Use xUnit. Follow the naming pattern in existing test files.
+- Run `dotnet test` before every PR. A bug fix needs a test that fails without the fix.
 
 ### Commit messages
 
@@ -62,6 +63,15 @@ chore: bump version to 10.1.0
 perf: cache connection state check
 ```
 
+Put the issue number in the PR title, for example `feat: add async Begin overload (#42)`.
+
+### Breaking changes
+
+- A breaking change to the public API ships only in a major version. The major version follows .NET.
+- Mark a member `[Obsolete]` for at least one minor version before you remove it.
+- List the change under `### Breaking changes` in the [CHANGELOG](CHANGELOG.md) and add migration notes to the README.
+- Package validation (`EnablePackageValidation`) fails `dotnet pack` on an accidental break.
+
 ### Comments
 
 Write no comments unless the *why* is non-obvious — a hidden constraint, an ADO.NET edge
@@ -73,4 +83,6 @@ case, or a workaround for a specific bug. Do not describe what the code does.
 
 - `master` is the stable branch. All PRs target `master`.
 - Versions follow [Semantic Versioning](https://semver.org). Breaking changes increment the major version.
-- A NuGet package is published automatically when a `v*.*.*` tag is pushed to `master`.
+- Merge PRs with a merge commit. Do not squash.
+- Add your change to `[Unreleased]` in the CHANGELOG in the same PR.
+- A NuGet package is published when a `vX.Y.Z` tag is pushed to `master`. The tag must equal the `<Version>` in the csproj. The publish workflow uses NuGet Trusted Publishing.

@@ -8,7 +8,8 @@
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<EnableNETAnalyzers>true</EnableNETAnalyzers>
 		<AnalysisLevel>latest-recommended</AnalysisLevel>
-		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+		<PackageId>Infrastructure.Data.Dapper</PackageId>
+		<Title>Infrastructure.Data.Dapper</Title>
 		<Authors>Rafael Mac Menz</Authors>
 		<Company>McMenz IT</Company>
 		<Description>A .NET 10.0 Repository and UnitOfWork implementation over Dapper.Contrib</Description>
