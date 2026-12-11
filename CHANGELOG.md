@@ -5,11 +5,16 @@ All notable changes to this project are documented in this file. The format is b
 ## [Unreleased]
 
 ### Added
+- Typed-key API: `Repository<TEntity, TKey>` and `BaseRepository<TEntity, TKey>`, implementing `IRepository<TEntity, TKey>` from `Infrastructure.Data.Abstractions` 10.1.0. The key is `int`, `long`, `Guid` or `string`. `Add` returns the key (generated for `[Key]`, set by the caller for `[ExplicitKey]`).
 - CI check of the public API against the published 8.0.0 package (`eng/check-api-compat.sh`, Microsoft ApiCompat tool pinned in `.config/dotnet-tools.json`, package verified by SHA-512). The `build-and-test` job fails on any break. Temporary: remove it after 10.0.1 is published and set `PackageValidationBaselineVersion` to 10.0.1.
 - `CLAUDE.md`: guide for coding agents working in this repository.
 - README sections: Quick start, Usage, Compatibility and versioning, Migration (8.x to 10.x), Building and testing. Badges and all links are absolute, because the README is also the NuGet package README.
 
+### Deprecated
+- `Repository<TEntity>` and `BaseRepository<TEntity>` (dynamic keys) are marked `[Obsolete]`. Use `Repository<TEntity, TKey>` and `BaseRepository<TEntity, TKey>`. Behavior is unchanged: existing code compiles with warning CS0618.
+
 ### Changed
+- `Infrastructure.Data.Abstractions` 8.0.0 to 10.1.0 (no breaking change; checked with ApiCompat).
 - Tests: both test projects (`UnitTests`, `IntegrationTests`) migrated from xunit v2 to NUnit 5 with per-test instances and parallel execution (`AssemblyConfig.cs`, `ConventionTests.cs`). All test cases kept. Test packages updated (NSubstitute 6, `coverlet.collector`, `Microsoft.NET.Test.Sdk`). No library change.
 - `CODE_OF_CONDUCT.md`, issue templates and pull request template now match the shared standard of the `Infrastructure.Data.*` and `Person.Model.*` repositories.
 - `CONTRIBUTING.md` follows the shared skeleton.
