@@ -5,6 +5,7 @@ All notable changes to this project are documented in this file. The format is b
 ## [Unreleased]
 
 ### Added
+- CI check of the public API against the published 8.0.0 package (`eng/check-api-compat.sh`, Microsoft ApiCompat tool pinned in `.config/dotnet-tools.json`, package verified by SHA-512). The `build-and-test` job fails on any break. Temporary: remove it after 10.0.1 is published and set `PackageValidationBaselineVersion` to 10.0.1.
 - `CLAUDE.md`: guide for coding agents working in this repository.
 - README sections: Quick start, Usage, Compatibility and versioning, Migration (8.x to 10.x), Building and testing. Badges and all links are absolute, because the README is also the NuGet package README.
 

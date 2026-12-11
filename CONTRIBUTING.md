@@ -51,6 +51,10 @@ design can be discussed first.
 - Use xUnit. Follow the naming pattern in existing test files.
 - Run `dotnet test` before every PR. A bug fix needs a test that fails without the fix.
 
+Until 10.0.1 is published, CI also compares the public API with the published 8.0.0 package. Run the same check
+locally with `eng/check-api-compat.sh` (needs the .NET 10 SDK and network access). Remove this check after 10.0.1 is
+published.
+
 ### Commit messages
 
 Use the conventional commits format:
