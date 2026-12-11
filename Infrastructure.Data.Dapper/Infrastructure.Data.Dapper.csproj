@@ -21,10 +21,10 @@
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<RepositoryUrl>https://github.com/m4cm3nz/Infrastructure.Data.Dapper</RepositoryUrl>
 		<NeutralLanguage>en</NeutralLanguage>
-		<!-- Breaking-change guard. Add <PackageValidationBaselineVersion>10.1.0</PackageValidationBaselineVersion>
-		     right after 10.1.0 ships: no 10.x is on nuget.org yet, and 8.0.0 (net8.0) would flag the intended TFM change.
-		     Until then, eng/check-api-compat.sh compares the API with 8.0.0 (CI and local). Remove it after 10.1.0. -->
+		<!-- Breaking-change guard: dotnet pack fails if the public API breaks against the last published version of
+		     this major. Update the baseline after each release. Do not use a baseline from another major. -->
 		<EnablePackageValidation>true</EnablePackageValidation>
+		<PackageValidationBaselineVersion>10.1.0</PackageValidationBaselineVersion>
 		<AssemblyVersion>10.1.0.0</AssemblyVersion>
 		<FileVersion>10.1.0.0</FileVersion>
 		<Version>10.1.0</Version>

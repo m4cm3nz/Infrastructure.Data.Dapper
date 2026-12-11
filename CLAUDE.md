@@ -28,8 +28,9 @@ Semantic Versioning: they never break the public API. Breaking changes only ship
 under "Breaking changes" in the CHANGELOG, and come with migration notes. Members are marked `[Obsolete]` for at
 least one minor version before they are removed.
 
-`EnablePackageValidation` is on. When a version of the current major is on nuget.org, set
-`PackageValidationBaselineVersion` to it. Do not set a baseline from another major.
+`EnablePackageValidation` is on and `PackageValidationBaselineVersion` is 10.1.0: `dotnet pack` fails on a breaking
+change. After each release, set the baseline to the new published version of the current major. Do not set a baseline
+from another major.
 
 ## Conventions
 

@@ -51,9 +51,9 @@ design can be discussed first.
 - Use NUnit 5. Follow the naming pattern in existing test files. Each test runs on a new fixture instance and tests run in parallel (`AssemblyConfig.cs` in each test project); `ConventionTests.cs` fails if someone turns this off. Do not share mutable state between tests. These rules come from the shared test standard of the `Infrastructure.Data.*` and `Person.Model.*` repositories.
 - Run `dotnet test` before every PR. A bug fix needs a test that fails without the fix.
 
-Until 10.1.0 is published, CI also compares the public API with the published 8.0.0 package. Run the same check
-locally with `eng/check-api-compat.sh` (needs the .NET 10 SDK and network access). Remove this check after 10.1.0 is
-published.
+`dotnet pack` runs package validation against the last published version (`PackageValidationBaselineVersion` in the
+library csproj, now 10.1.0) and fails on a breaking change. Run `dotnet pack` locally before a PR that changes the
+public API.
 
 ### Commit messages
 
