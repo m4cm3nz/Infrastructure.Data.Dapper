@@ -6,6 +6,8 @@
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<IsPackable>false</IsPackable>
+		<!-- The tests cover the deprecated dynamic API on purpose. -->
+		<NoWarn>$(NoWarn);CS0618</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>

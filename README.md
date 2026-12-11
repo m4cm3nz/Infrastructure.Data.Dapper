@@ -3,7 +3,7 @@
 [![CI](https://github.com/m4cm3nz/Infrastructure.Data.Dapper/actions/workflows/ci.yml/badge.svg)](https://github.com/m4cm3nz/Infrastructure.Data.Dapper/actions/workflows/ci.yml) [![NuGet](https://img.shields.io/nuget/v/Infrastructure.Data.Dapper)](https://www.nuget.org/packages/Infrastructure.Data.Dapper) [![NuGet downloads](https://img.shields.io/nuget/dt/Infrastructure.Data.Dapper)](https://www.nuget.org/packages/Infrastructure.Data.Dapper) [![License](https://img.shields.io/github/license/m4cm3nz/Infrastructure.Data.Dapper)](https://github.com/m4cm3nz/Infrastructure.Data.Dapper/blob/master/LICENSE)
 
 A Repository and Unit of Work implementation over [Dapper.Contrib](https://www.nuget.org/packages/Dapper.Contrib) for .NET 10 (`net10.0`).
-It implements the `IRepository<TEntity>` and `IUnitOfWork` interfaces of
+It implements the `IRepository<TEntity, TKey>` and `IUnitOfWork` interfaces of
 [Infrastructure.Data.Abstractions](https://www.nuget.org/packages/Infrastructure.Data.Abstractions) and works with
 any ADO.NET `DbConnection` that Dapper.Contrib supports, such as SQL Server, PostgreSQL, MySQL or SQLite.
 
@@ -79,6 +79,8 @@ See [Dapper.Contrib](https://github.com/DapperLib/Dapper.Contrib) for all the at
 
 ### Repository operations
 
+This section shows the deprecated dynamic API. See [Typed-key API](#typed-key-api) below for the replacement.
+
 Create a `UnitOfWork` over any `DbConnection` and use the generic `Repository<T>`:
 
 ```csharp
@@ -108,6 +110,29 @@ Repositories open the connection when they need it.
 | `Update(entity, id)` | `Task` | Updates the row of the entity. The entity's own key selects the row; `id` is not used, it is part of the `IRepository<TEntity>` contract. |
 | `DeleteBy(entity)` | `Task` | Deletes the row of the entity. |
 | `DeleteBy(id)` | `Task` | Loads the entity with this key and deletes it. Throws `ArgumentNullException` when no entity has this key. |
+
+### Typed-key API
+
+`Repository<TEntity, TKey>` and `BaseRepository<TEntity, TKey>` implement `IRepository<TEntity, TKey>`. The key
+type is `int`, `long`, `Guid` or `string`, and `Add`, `GetByID`, `FindByID`, `Update` and `DeleteBy(id)` use it
+instead of `dynamic`:
+
+```csharp
+var repository = new Repository<Person, int>(unitOfWork);
+
+int id = await repository.Add(new Person { Name = "Ada Lovelace", Age = 36 });
+Person? person = await repository.GetByID(id);
+await repository.Update(person!, id);
+await repository.DeleteBy(id);
+```
+
+`Add` returns the key. For a `[Key]` property, this is the key that the database generates. For an `[ExplicitKey]`
+property, it is the key that your code set. The entity must have exactly one key property (`[Key]`, `[ExplicitKey]`
+or a property named `Id`).
+
+The dynamic API (`Repository<TEntity>` and `BaseRepository<TEntity>`, with `dynamic` keys) is deprecated. It is
+marked `[Obsolete]`: your code still compiles, with warning CS0618, and behaves the same. Use the typed classes
+for new code.
 
 ### Transactions
 

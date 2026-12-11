@@ -11,6 +11,7 @@ namespace Infrastructure.Data.Dapper
     /// <typeparam name="TEntity">Tipo da entidade mapeada para uma tabela.</typeparam>
     /// <param name="unitOfWork">Unidade de trabalho que fornece a conexão e a transação corrente.</param>
     /// <exception cref="ArgumentNullException">Caso <paramref name="unitOfWork"/> seja nulo.</exception>
+    [Obsolete("Use BaseRepository<TEntity, TKey> instead. It has the same operations with a typed key.")]
     public abstract class BaseRepository<TEntity>(IUnitOfWork unitOfWork) :
         IRepository<TEntity>
         where TEntity : class
